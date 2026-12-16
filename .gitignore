@@ -1,0 +1,5 @@
+.env
+# The app repos are separate git repos that live inside this one (README, Getting Started).
+/garden-gnome-web/
+/garden-gnome-server/
+/garden-gnome-stack/

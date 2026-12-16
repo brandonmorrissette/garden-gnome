@@ -1,0 +1,32 @@
+[project]
+name = "garden-gnome-smoke"
+version = "0"
+description = "Checks that the dev container is ready for work: vendor credentials, the API and the dev server."
+requires-python = ">=3.12"
+dependencies = ["pytest>=8", "python-dotenv>=1"]
+
+[dependency-groups]
+dev = ["mypy>=1", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+# The cache plugin is off so a run writes nothing into the repo. Each check is marked with its
+# domain, so `run.sh -m <domain>` runs one domain (https://docs.pytest.org/en/stable/example/markers.html).
+addopts = "-q --no-header -p no:cacheprovider --strict-markers"
+# The checks' modules, so the suite's own tests (tests/) import them.
+pythonpath = ["checks"]
+# A bare `pytest` runs the suite's own tests; run.sh names checks/ explicitly.
+testpaths = ["tests"]
+markers = [
+    "clerk: Clerk, which signs gardeners in, and the end-to-end user",
+    "google: Google Calendar's OAuth client, redirect and return page",
+    "api: the API's health and readiness",
+    "dev_server: npm run dev, started and torn down",
+    "ngrok: the optional tunnel for Clerk's webhooks; not run on attach",
+]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+# The checks import each other by module name, so ruff sorts them as first-party.
+src = ["checks", "tests"]

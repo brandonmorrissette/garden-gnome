@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npx vitest run:*)",
+      "Bash(npx tsc -b:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run ruff check:*)",
+      "Bash(uv run black --check:*)",
+      "Bash(uv run mypy:*)",
+      "WebFetch(domain:ai-sdk.dev)",
+      "WebFetch(domain:clerk.com)",
+      "WebFetch(domain:developers.google.com)",
+      "WebFetch(domain:pydantic.dev)",
+      "WebFetch(domain:pyjwt.readthedocs.io)"
+    ]
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true,
+    "pydantic-ai@claude-plugins-official": true
+  }
+}

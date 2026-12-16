@@ -1,0 +1,126 @@
+name: garden-gnome-stack
+
+services:
+    # dev-platform's firewall stage, which api builds FROM.
+    firewall:
+        image: firewall
+        build:
+            context: ../dev-platform
+            target: firewall
+            args:
+                BASE_IMAGE: mcr.microsoft.com/devcontainers/python:3.12
+                USERNAME: vscode
+
+    # dev-platform's base image for dev containers.
+    platform:
+        image: platform
+        build:
+            context: ../dev-platform
+            target: platform
+            args:
+                BASE_IMAGE: mcr.microsoft.com/devcontainers/python:3.12
+                USERNAME: vscode
+
+    # The one dev container for all three repositories.
+    workspace:
+        build:
+            context: .devcontainer
+            target: workspace
+            additional_contexts:
+                platform: service:platform
+            args:
+                NODE_VERSION: 24
+                PLAYWRIGHT_VERSION: 1.62.1
+                TYPESCRIPT_LANGUAGE_SERVER_VERSION: 6.0.2
+                USERNAME: vscode
+        cap_add:
+            - NET_ADMIN
+            - NET_RAW
+        init: true
+        ipc: host
+        deploy:
+            resources:
+                limits:
+                    memory: 5g
+        memswap_limit: 5g
+        cpuset: '0-3'
+        command: sleep infinity
+        volumes:
+            - .:/workspaces/garden-gnome
+            - ../dev-platform:/workspaces/dev-platform
+            - ./.devcontainer/firewall:/etc/firewall:ro
+            - claude-config:/home/vscode/.claude
+            - gh-config:/home/vscode/.config/gh
+            - bash-history:/commandhistory
+            - uv-cache:/home/vscode/.cache/uv
+            - npm-cache:/home/vscode/.npm
+            - playwright-browsers:/home/vscode/.cache/ms-playwright
+            - api-logs:/var/log/garden-gnome-api:ro
+        environment:
+            CLAUDE_CONFIG_DIR: /home/vscode/.claude
+            CLAUDE_ADDITIONAL_DIRECTORIES: /workspaces/garden-gnome/garden-gnome-web:/workspaces/garden-gnome/garden-gnome-server
+            CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: '1'
+            UV_LINK_MODE: copy
+            UV_PROJECT_ENVIRONMENT: /home/vscode/.venv
+            API_CLIENT_REPO: /workspaces/garden-gnome/garden-gnome-web
+            OPENAPI_URL: http://api:8000/openapi.json
+            API_PROXY_TARGET: http://api:8000
+
+    # Runs the API independently of the workspace container.
+    api:
+        build:
+            context: .devcontainer
+            target: api
+            additional_contexts:
+                firewall: service:firewall
+            args:
+                USERNAME: vscode
+        user: vscode
+        deploy:
+            resources:
+                limits:
+                    memory: 1g
+        memswap_limit: 1g
+        cap_add:
+            - NET_ADMIN
+            - NET_RAW
+        working_dir: /workspaces/garden-gnome-server
+        command:
+            - bash
+            - -c
+            - exec > >(tee /var/log/garden-gnome-api/api.log) 2>&1 && sudo /usr/local/bin/init-firewall.sh && uv sync --frozen && exec uv run python serve.py --reload
+        volumes:
+            - ./garden-gnome-server:/workspaces/garden-gnome-server
+            - ./.devcontainer/firewall:/etc/firewall:ro
+            - api-logs:/var/log/garden-gnome-api
+        environment:
+            UV_PROJECT_ENVIRONMENT: /home/vscode/.venv
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://localhost:8000/healthz']
+            interval: 10s
+            timeout: 5s
+            start_period: 60s
+
+    ngrok:
+        image: ngrok/ngrok:3.39.13-alpine
+        command: http api:8000
+        environment:
+            NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+        ports:
+            - '4040:4040'
+        profiles:
+            - tunnel
+        depends_on:
+            - api
+
+volumes:
+    claude-config:
+    gh-config:
+    bash-history:
+    uv-cache:
+        name: uv-cache
+    npm-cache:
+        name: npm-cache
+    playwright-browsers:
+        name: playwright-browsers
+    api-logs:

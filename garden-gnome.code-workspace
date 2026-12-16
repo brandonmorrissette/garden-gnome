@@ -1,0 +1,7 @@
+{
+    "folders": [
+        { "name": "Stack", "path": "./garden-gnome-stack" },
+        { "name": "Web", "path": "./garden-gnome-web" },
+        { "name": "Server", "path": "./garden-gnome-server" },
+    ],
+}

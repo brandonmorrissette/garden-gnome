@@ -1,0 +1,41 @@
+{
+    "name": "garden-gnome",
+    "dockerComposeFile": "../compose.yaml",
+    "service": "workspace",
+    "workspaceFolder": "/workspaces/garden-gnome",
+    "remoteUser": "vscode",
+    "shutdownAction": "none",
+    "initializeCommand": "bash ${localWorkspaceFolder}/.devcontainer/initialize.sh",
+    "remoteEnv": {
+        "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}"
+    },
+    "postCreateCommand": {
+        "server": "cd /workspaces/garden-gnome/garden-gnome-server && uv sync --extra dev && uv run pre-commit install",
+        "web": "cd /workspaces/garden-gnome/garden-gnome-web && npm ci && npx playwright install",
+        "platform": "uv tool install pre-commit && cd /workspaces/dev-platform && ~/.local/bin/pre-commit install",
+        "plugins": "install-claude-plugins /workspaces/garden-gnome/garden-gnome-*"
+    },
+    "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+    "waitFor": "postStartCommand",
+    "postAttachCommand": "/workspaces/garden-gnome/.devcontainer/smoke/run.sh",
+    "forwardPorts": [5173, "api:8000"],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "charliermarsh.ruff",
+                "ms-python.black-formatter",
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "bradlc.vscode-tailwindcss",
+                "vitest.explorer",
+                "ms-playwright.playwright",
+                "yoavbls.pretty-ts-errors"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
+                "python.languageServer": "None"
+            }
+        }
+    }
+}
