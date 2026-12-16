@@ -162,7 +162,7 @@ A change to `compose.yaml`, `.devcontainer/`, or dev-platform's image (managed f
 ## Contributing
 
 - Set up with [Getting Started](#getting-started).
-- garden-gnome-stack's [`ROADMAP.md`](garden-gnome-stack/ROADMAP.md) holds the plan from MVP to deployed product: its items, their order, dependencies and risks. `/workflow:orchestrate` keeps it.
+- [`ROADMAP.md`](ROADMAP.md) holds the plan from MVP to deployed product: its items, their order, dependencies and risks. `/workflow:orchestrate` keeps it.
 - Start work with dev-platform's `workflow` plugin: `/workflow:feature`, `/workflow:change` or `/workflow:fix`.
 - Each piece of work gets its own branch from `main`, named `<flow>/<name>`, which the flow's first stage creates ([GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow)).
 - [`.claude/CLAUDE.md`](.claude/CLAUDE.md) holds the environment facts Claude relies on. Keep it in step with this README.
