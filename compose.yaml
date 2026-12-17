@@ -48,7 +48,7 @@ services:
         volumes:
             - .:/workspaces/garden-gnome
             - ../dev-platform:/workspaces/dev-platform
-            - ./.devcontainer/firewall:/etc/firewall:ro
+            - ./firewall:/etc/firewall:ro
             - claude-config:/home/vscode/.claude
             - gh-config:/home/vscode/.config/gh
             - bash-history:/commandhistory
@@ -91,7 +91,7 @@ services:
             - exec > >(tee /var/log/garden-gnome-api/api.log) 2>&1 && sudo /usr/local/bin/init-firewall.sh && uv sync --frozen && exec uv run python serve.py --reload
         volumes:
             - ./garden-gnome-server:/workspaces/garden-gnome-server
-            - ./.devcontainer/firewall:/etc/firewall:ro
+            - ./firewall:/etc/firewall:ro
             - api-logs:/var/log/garden-gnome-api
         environment:
             UV_PROJECT_ENVIRONMENT: /home/vscode/.venv
