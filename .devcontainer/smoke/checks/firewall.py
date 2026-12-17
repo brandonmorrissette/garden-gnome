@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 STACK_ALLOWLIST = (
-    Path(__file__).resolve().parents[2] / "firewall/egress/allowed-domains.txt"
+    Path(__file__).resolve().parents[3] / "firewall/egress/allowed-domains.txt"
 )
 # The org's list, built into the image, and the hosts given to add-domain-to-firewall; both paths
 # must change with dev-platform's init-firewall.sh.

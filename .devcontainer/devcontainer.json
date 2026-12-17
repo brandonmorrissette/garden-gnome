@@ -13,7 +13,7 @@
         "server": "cd /workspaces/garden-gnome/garden-gnome-server && uv sync --extra dev && uv run pre-commit install",
         "web": "cd /workspaces/garden-gnome/garden-gnome-web && npm ci && npx playwright install",
         "platform": "uv tool install pre-commit && cd /workspaces/dev-platform && ~/.local/bin/pre-commit install",
-        "plugins": "install-claude-plugins /workspaces/garden-gnome/garden-gnome-*"
+        "plugins": "install-claude-plugins /workspaces/garden-gnome"
     },
     "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
     "waitFor": "postStartCommand",

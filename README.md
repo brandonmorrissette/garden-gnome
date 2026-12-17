@@ -24,7 +24,7 @@ Garden Gnome is a garden planner. Gardeners lay out gardens, plans, beds and pla
 
 One dev container with its services beside it is the usual Compose setup; several dev containers would need a VS Code window and a Claude session each ([VS Code: connect to multiple containers](https://code.visualstudio.com/remote/advancedcontainers/connect-multiple-containers)).
 
-- `workspace` mounts all four repos. `api` mounts garden-gnome-server. Both mount [`.devcontainer/firewall/`](.devcontainer/firewall/) read-only at `/etc/firewall`, where the firewall reads this stack's egress hosts from `egress/allowed-domains.txt`.
+- `workspace` mounts all four repos. `api` mounts garden-gnome-server. Both mount [`firewall/`](firewall/) read-only at `/etc/firewall`, where the firewall reads this stack's egress hosts from `egress/allowed-domains.txt`.
 - The Vite dev server proxies `/api` to `http://api:8000` (`API_PROXY_TARGET`), so the same app URL works from the host browser and from a browser inside `workspace`. `workspace` reads the OpenAPI schema at `http://api:8000/openapi.json` (`OPENAPI_URL`).
 
 ### Image
@@ -40,7 +40,7 @@ Both containers follow the [Claude Code dev container reference](https://code.cl
 | #   | Allowlist                                                                                                                                                                      | Holds                                                                                          | A change takes effect                     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | 1   | dev-platform's [`firewall/egress/allowed-domains.txt`](https://github.com/brandonmorrissette/dev-platform/blob/main/firewall/egress/allowed-domains.txt), built into the image | Hosts every stack needs: Claude, package registries, VS Code, and the docs dev-platform cites  | After an image rebuild                    |
-| 2   | [`.devcontainer/firewall/egress/allowed-domains.txt`](.devcontainer/firewall/egress/allowed-domains.txt)                                                                                                   | This stack's hosts: the app's vendors (OpenAI, Clerk, Google), reference data and library docs | After `sudo /usr/local/bin/init-firewall.sh` |
+| 2   | [`firewall/egress/allowed-domains.txt`](firewall/egress/allowed-domains.txt)                                                                                                   | This stack's hosts: the app's vendors (OpenAI, Clerk, Google), reference data and library docs | After `sudo /usr/local/bin/init-firewall.sh` |
 | 3   | `/var/lib/firewall/egress/allowed-domains.txt`, written by `add-domain-to-firewall <host>`                                                                                     | Hosts you allow without committing them                                                        | At once, until the container is recreated |
 
 - `postStartCommand` runs `init-firewall.sh` on every start, and VS Code waits for it. `api` runs it before the server starts.
@@ -153,7 +153,7 @@ To allow a host in this container only, run on one line:
 add-domain-to-firewall <host> <host>…
 ```
 
-To allow it for every container of this stack, add it to [`.devcontainer/firewall/egress/allowed-domains.txt`](.devcontainer/firewall/egress/allowed-domains.txt), commit, and reload the firewall with `sudo /usr/local/bin/init-firewall.sh`. A host every stack needs goes in dev-platform's list instead.
+To allow it for every container of this stack, add it to [`firewall/egress/allowed-domains.txt`](firewall/egress/allowed-domains.txt), commit, and reload the firewall with `sudo /usr/local/bin/init-firewall.sh`. A host every stack needs goes in dev-platform's list instead.
 
 ### Rebuild
 
