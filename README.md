@@ -125,7 +125,7 @@ The smoke check confirms the stack is ready for work, so development can continu
 | 11 | Dev server | `dev_server` | `npm run dev` starts, serves the app, compiles the modules its page loads and reaches the API, then is stopped and its port freed | On attach |
 | 12 | ngrok tunnel | `ngrok` | The tunnel is up and forwards to the API | On demand |
 
-Each failure says what was seen, what it breaks and how to fix it, between NOT READY banners. A check that needs another lists the one that failed as its cause. The checks follow dev-platform's `standards:smoke-tests`.
+Each failure says what was seen, what it breaks and how to fix it, between NOT READY banners. A check that needs another lists the one that failed as its cause. Under the banner, the report names each check the run left out, such as the ngrok tunnel on attach, with its label's description from `.devcontainer/smoke/pyproject.toml` as the reason. The checks follow dev-platform's `standards:smoke-tests`.
 
 The smoke suite's own tests (`.devcontainer/smoke/tests/`) run with `/workspaces/garden-gnome/.devcontainer/smoke/test.sh`, never on attach.
 
