@@ -32,10 +32,12 @@ class Problem:
 
 
 problems_key = pytest.StashKey[dict[int, Problem]]()
+left_out_key = pytest.StashKey[list[pytest.Item]]()
 
 
 def pytest_configure(config: pytest.Config) -> None:
     config.stash[problems_key] = {}
+    config.stash[left_out_key] = []
     # Long tracebacks and --showlocals print each frame's arguments and locals, which hold the
     # credentials a check sends, so the checks only ever print short ones.
     if config.option.tbstyle in ("long", "auto"):
@@ -45,6 +47,33 @@ def pytest_configure(config: pytest.Config) -> None:
 
 def _title(item: pytest.Item) -> str:
     return item.name.removeprefix("test_").replace("_", " ").capitalize()
+
+
+def pytest_deselected(items: list[pytest.Item]) -> None:
+    # Called with the checks a `-m` or `-k` left out, such as run.sh's optional ngrok tunnel
+    # (https://docs.pytest.org/en/stable/reference/reference.html#pytest.hookspec.pytest_deselected).
+    for item in items:
+        item.config.stash[left_out_key].append(item)
+
+
+def _write_left_out(writer: pytest.TerminalReporter) -> None:
+    left_out = writer.config.stash[left_out_key]
+    if not left_out:
+        return
+    # The reason is each label's description in pyproject.toml's markers, so it's written once.
+    reasons = dict(
+        line.split(":", 1) for line in writer.config.getini("markers") if ":" in line
+    )
+    writer.write_line("")
+    writer.write_line("Not run (`run.sh -m <label>` runs them):")
+    for item in left_out:
+        labels = [
+            f"{mark.name}:{reasons[mark.name]}"
+            for mark in item.iter_markers()
+            if mark.name in reasons
+        ]
+        why = f" ({'; '.join(labels)})" if labels else ""
+        writer.write_line(f"  {_title(item)}{why}")
 
 
 @pytest.hookimpl(wrapper=True)
@@ -124,12 +153,14 @@ def pytest_terminal_summary(
     writer.write_line("")
     if exitstatus == 0 and passed:
         writer.write_line(f" READY: {passed} checks passed ", green=True, bold=True)
+        _write_left_out(writer)
         return
     count = len(problems) + len(unloaded) or 1
     banner = f" NOT READY: {count} problem(s) to fix, {passed} checks passed "
     writer.write_line("=" * len(banner), red=True, bold=True)
     writer.write_line(banner, red=True, bold=True)
     writer.write_line("=" * len(banner), red=True, bold=True)
+    _write_left_out(writer)
     for problem in problems:
         _write_problem(writer, problem)
     for nodeid in unloaded:

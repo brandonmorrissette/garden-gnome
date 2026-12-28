@@ -32,6 +32,40 @@ def test_all_checks_passing_is_ready(pytester: pytest.Pytester) -> None:
     assert "NOT READY" not in output
 
 
+def test_a_check_left_out_of_the_run_is_named_with_its_label_s_reason(
+    pytester: pytest.Pytester,
+) -> None:
+    pytester.makeini(
+        "[pytest]\nmarkers =\n    ngrok: the optional tunnel; not run on attach\n"
+    )
+    pytester.makepyfile(
+        test_checks="""
+import pytest
+
+def test_passes():
+    pass
+
+@pytest.mark.ngrok
+def test_tunnel_forwards():
+    pass
+"""
+    )
+
+    output = pytester.runpytest(*PLUGIN, "-m", "not ngrok").stdout.str()
+
+    assert "READY: 1 checks passed" in output
+    assert "Tunnel forwards (ngrok: the optional tunnel; not run on attach)" in output
+    assert "run.sh -m <label>" in output
+
+
+def test_a_run_that_leaves_nothing_out_names_nothing(pytester: pytest.Pytester) -> None:
+    pytester.makepyfile(test_checks="def test_passes():\n    pass\n")
+
+    output = pytester.runpytest(*PLUGIN).stdout.str()
+
+    assert "Not run" not in output
+
+
 @pytest.mark.parametrize(
     "arguments",
     [["-m", "nosuchlabel"], ["-k", "nosuchcheck"], ["missing_file.py"]],
